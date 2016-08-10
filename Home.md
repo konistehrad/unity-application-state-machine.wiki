@@ -50,7 +50,7 @@ I'm thinking something like this
 		
 	}
 
-}
+	}
 
 	public abstract class ApplicationState{
 
@@ -75,5 +75,5 @@ I'm thinking something like this
 		
 		
 	}
-}
+	}
 
