@@ -52,7 +52,7 @@ I'm thinking something like this
 
 }
 
-public abstract class ApplicationState{
+	public abstract class ApplicationState{
 
 	protected enum TransitionStatus{Idle, Enter, Active, Exit}
 	protected TransitionStatus status;
