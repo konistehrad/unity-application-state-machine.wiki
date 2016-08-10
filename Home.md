@@ -4,7 +4,30 @@ Welcome to the unity-application-state-machine wiki!
 I'm thinking something like this
 
 
-	TransitionResponse TransitionToState(int targetStateId, TransitionPriority priority = TransitionPriority.Default){
+
+	public class ApplicationStateMachine{
+
+	public enum TransitionResponse{Failure, Success}
+
+
+	int currentStateId = 0;
+	ApplicationState[] states;
+
+	void UpdateFSM(){
+
+		ApplicationState currentState = states[currentStateId];
+		currentState.UpdateState();
+		for(int i=0; i<states.Length; i++){
+			if(i != currentStateId){
+				states[i].BackgroundUpdate(currentState);
+			}
+		}
+
+	}
+
+
+
+	TransitionResponse TransitionToState(int targetStateId){
 		///make sure we are pointing to a valid state
 		if(targetStateId <0 || targetStateId >= states.Length){
 			return TransitionResponse.Failure;
@@ -19,31 +42,38 @@ I'm thinking something like this
 			return TransitionResponse.Failure;
 		}
 
-		if(waitingForTransition){
-			return TransitionResponse.Failure;
-		}
-
+		currentState.Exit();
+		targetState.Enter();
+		currentStateId = targetStateId;
+		return TransitionResponse.Success;
 		
-		bool canExit = currentState.SignalExit(targetState);
-		bool canEnter = targetState.SignalEnter(currentState);
-		if(!canExit || !canEnter){
-			currentState.CancelExit(targetState);
-			targetState.CancelEnter(targetState);
-			return TransitionResponse.Failure;
-		}
-
-		if(currentState.Mode == Mode.ReadyForExit && targetState.Mode == Mode.ReadyForEntry){
-			currentState.Exit();
-			targetState.Enter();
-			currentStateId = targetStateId;
-			waitingForTransition = false;
-			return TransitionResponse.Success;
-		}
-		else{waitingForTransition = false;
-			currentTransitionTargetId = targetStateId;
-			waitingForTransition = true;
-			return TransitionResponse.InProgress;
-		}
-
-
+		
 	}
+
+}
+
+public abstract class ApplicationState{
+
+	protected enum TransitionStatus{Idle, Enter, Active, Exit}
+	protected TransitionStatus status;
+
+	public virtual void Exit(){
+		status = TransitionStatus.Exit;
+	}
+	public virtual void Enter(){
+		status = TransitionStatus.Enter;
+	}
+
+
+
+	public virtual void UpdateState(){
+		
+		
+	}
+
+	public virtual void BackgroundUpdate(ApplicationState currentState){
+		
+		
+	}
+}
+
