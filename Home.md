@@ -2,7 +2,7 @@ Welcome to the unity-application-state-machine wiki!
 
 
 I'm thinking something like this
-TransitionResponse TransitionToState(int targetStateId, TransitionPriority priority = TransitionPriority.Default){
+		TransitionResponse TransitionToState(int targetStateId, TransitionPriority priority = TransitionPriority.Default){
 		///make sure we are pointing to a valid state
 		if(targetStateId <0 || targetStateId >= states.Length){
 			return TransitionResponse.Failure;
